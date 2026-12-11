@@ -36,11 +36,11 @@
   // lying on the back: identical to AnimationController._lying, so the hand-off to 'down' is seamless
   const LYING = {
     hips: [-1.45, -0.1, 0], hipsY: -0.83, spine: [0.05, 0, 0], chest: [0, 0, 0], neck: [0.2, 0, 0], head: [0.25, 0.3, 0],
-    uArmL: [-0.2, 0, -1.1], fArmL: [-0.4, 0, 0], uArmR: [-0.1, 0, 1.0], fArmR: [-0.3, 0, 0],
+    uArmL: [-0.2, 0, 1.1], fArmL: [-0.4, 0, 0], uArmR: [-0.1, 0, -1.0], fArmR: [-0.3, 0, 0],
     ovL: [-0.05, 0, 0.12, 0.15, 1], ovR: [-0.25, 0, -0.1, 0.6, 1],
   };
   // airborne victim: legs loose, arms flung out
-  const FLUNG = { hipsY: 0, ovL: [-0.35, 0, 0.15, 0.5, 1], ovR: [-0.1, 0, -0.15, 0.3, 1], uArmL: [-2.3, 0, -0.6], fArmL: [-0.3, 0, 0], uArmR: [-2.1, 0, 0.6], fArmR: [-0.4, 0, 0] };
+  const FLUNG = { hipsY: 0, ovL: [-0.35, 0, 0.15, 0.5, 1], ovR: [-0.1, 0, -0.15, 0.3, 1], uArmL: [-2.3, 0, 0.6], fArmL: [-0.3, 0, 0], uArmR: [-2.1, 0, -0.6], fArmR: [-0.4, 0, 0] };
   const RECOVER = Object.assign({}, CLINCH, { hipsY: -0.12, spine: [0.3, 0, 0], uArmL: [-0.9, 0, 0.3], fArmL: [-1.2, 0, 0], uArmR: [-0.9, 0, -0.3], fArmR: [-1.2, 0, 0] });
   const X = (...o) => Object.assign({}, ...o);
 

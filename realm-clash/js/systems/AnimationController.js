@@ -78,9 +78,9 @@ RC.AnimationController = class {
     p.chest = [0.0, 0, 0];
     p.neck = [0.2, 0, 0];
     p.head = [0.25, 0.3, 0];
-    p.uArmL = [-0.2, 0, -1.1];
+    p.uArmL = [-0.2, 0, 1.1];     // arms splayed out on the mat (not folded through the chest)
     p.fArmL = [-0.4, 0, 0];
-    p.uArmR = [-0.1, 0, 1.0];
+    p.uArmR = [-0.1, 0, -1.0];
     p.fArmR = [-0.3, 0, 0];
     p.ovL = [-0.05, 0, 0.12, 0.15, 1];
     p.ovR = [-0.25, 0, -0.1, 0.6, 1];
@@ -394,9 +394,9 @@ RC.AnimationController = class {
         p.hipsY = 0;
         p.spine = [-0.15, 0, 0];
         p.head = [0.35, 0, 0];
-        p.uArmL = [-2.2, 0, -0.9];
+        p.uArmL = [-2.2, 0, 0.9];     // arms fly up and out, clear of the head and chest
         p.fArmL = [-0.6, 0, 0];
-        p.uArmR = [-2.0, 0, 0.9];
+        p.uArmR = [-2.0, 0, -0.9];
         p.fArmR = [-0.6, 0, 0];
         p.ovL = [-0.7, 0, 0.15, 0.9, 0.9 * k];
         p.ovR = [-0.3, 0, -0.15, 0.5, 0.9 * k];
@@ -975,7 +975,7 @@ RC.AnimationController = class {
         this._aim(p, e, 0.15, 0.0, -0.2);
         p.hipsY = -0.5;
         p.spine[0] += 0.35 * e;
-        p.uArmL = [-0.5, 0, -0.7];
+        p.uArmL = [-1.2, 0, -0.75];   // hand planted forward and outside the knee, clear of the thighs
         p.fArmL = [-0.2, 0, 0];
         p.ovR = [-1.42 * e, 0, 0.15 * e, 0.05 + 1.2 * (1 - e), w];
         break;
@@ -1359,9 +1359,9 @@ RC.AnimationController = class {
         this._aim(p, e, 0.1, 0, 0);
         p.hipsY = -0.58;
         p.spine[0] += 0.55 * e;
-        p.uArmL = [-0.6, 0, -0.3];
+        p.uArmL = [-1.6, 0, -0.5];    // hands planted in front of the knees, not between the thighs
         p.fArmL = [-0.1, 0, 0];
-        p.uArmR = [-0.6, 0, 0.3];
+        p.uArmR = [-1.6, 0, 0.5];
         p.fArmR = [-0.1, 0, 0];
         p.ovR = [-1.45 * e, 0, 0.12 * e, 0.05 + 1.2 * (1 - e), w];
         break;

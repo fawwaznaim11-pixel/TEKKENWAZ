@@ -227,6 +227,7 @@ js/systems/
   ComboSystem.js         combo counter, damage scaling, juggle decay, wall-splat limits, combo end
   AnimationController.js procedural animation for every state & move + 2-bone leg IK
   FighterModel.js        placeholder jointed body built from primitives (bone contract)
+  ArmCollision.js        visual only: keeps a fighter's arms out of their own body and each other
   HitboxSystem.js        bone-attached hurtboxes (high/mid/low) + debug view
   EffectsManager.js      hit sparks, shock rings, impact lights, sweat, dust, floor cracks, K.O. burst
   FighterFX.js           per-fighter visuals: limb trails, afterimages, hit flash, flinch, blink, ponytail

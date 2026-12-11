@@ -425,6 +425,7 @@ RC.FighterModel = class {
       this.root.traverse((o) => { if (o.isMesh) o.visible = false; });
       this.root.add(skin);
       this.skin = skin;
+      this.armCol = RC.ArmCollision ? new RC.ArmCollision(skin) : null;   // visual only: keeps fists/arms out of the body
       this.glowMats = glow.map((g) => g.m);
       this.syncSkin = () => {
         for (const n in map) map[n].quaternion.copy(this.bones[n].quaternion);
@@ -437,6 +438,7 @@ RC.FighterModel = class {
         this.jawOpen = 0; this.eyeGlow = 0;
         if (jaw) jaw.rotation.x = 0.45 * this.jawK;
         for (const g of glow) g.m.emissiveIntensity = g.base * (1 + 1.3 * this.glowK);
+        if (this.armCol) this.armCol.solve();
       };
       this.syncSkin();
     }).catch((e) => console.warn('GLB failed, keeping the code-built body:', url, e));
