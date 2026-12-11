@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realm Clash</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <!-- full-screen effects drawn over the 3D view, under the HUD -->
+  <div id="fx-overlay"><div class="vignette"></div><div class="danger"></div><div class="speed"></div><div class="letterbox"></div></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="side p1">
+        <div class="name-row"><span class="tag">1P</span><span class="name" id="p1-name">P1</span></div>
+        <div class="bar health"><div class="fill" id="p1-hp"></div><div class="lag" id="p1-hp-lag"></div></div>
+        <div class="sub-row">
+          <div class="pips" id="p1-pips"><i></i><i></i></div>
+          <div class="bar meter"><div class="fill" id="p1-meter"></div></div><span class="meter-label" id="p1-ready">ULTIMATE READY</span>
+        </div>
+      </div>
+      <div class="timer-box">
+        <div class="timer" id="timer">60</div>
+        <div class="timer-label" id="timer-label">ROUND 1</div>
+      </div>
+      <div class="side p2">
+        <div class="name-row"><span class="name" id="p2-name">P2</span><span class="tag">2P</span></div>
+        <div class="bar health"><div class="fill" id="p2-hp"></div><div class="lag" id="p2-hp-lag"></div></div>
+        <div class="sub-row">
+          <span class="meter-label" id="p2-ready">ULTIMATE READY</span><div class="bar meter"><div class="fill" id="p2-meter"></div></div>
+          <div class="pips" id="p2-pips"><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="pops left" id="pop-0"></div>
+    <div class="pops right" id="pop-1"></div>
+    <div class="combo left" id="combo-0"></div>
+    <div class="combo right" id="combo-1"></div>
+    <div id="ult-flash"><div class="ult-who" id="ult-who"></div><div class="ult-name" id="ult-name"></div></div>
+    <div id="banner"></div>
+    <div id="vs-splash">
+      <div class="vs-side l"><div class="vs-tag">1P</div><div class="vs-name" id="vs-n1"></div><div class="vs-style" id="vs-s1"></div></div>
+      <div class="vs-mid">VS</div>
+      <div class="vs-side r"><div class="vs-tag">2P</div><div class="vs-name" id="vs-n2"></div><div class="vs-style" id="vs-s2"></div></div>
+      <div class="vs-arena" id="vs-arena"></div>
+    </div>
+    <div id="controls-strip">
+      <div><b>P1</b> A/D move · W jump · S crouch · Q/E sidestep · attacks <kbd>F</kbd>1 <kbd>G</kbd>2 <kbd>C</kbd>3 <kbd>V</kbd>4</div>
+      <div><b>P2</b> ←/→ move · ↑ jump · ↓ crouch · Num7/9 (O/L) sidestep · attacks <kbd>J</kbd>1 <kbd>K</kbd>2 <kbd>N</kbd>3 <kbd>M</kbd>4 (or Num 4 5 1 2)</div>
+      <div class="dim">Hold BACK to block (crouch-back for lows) · 1+3 grab · 2+4 counter · specials 3+4 / f+3+4 / d+3+4 · <b>ULTIMATE 1+2 (full meter)</b> · H hide · F3 hitboxes · Esc pause</div>
+    </div>
+    <pre id="debug" class="hidden"></pre>
+  </div>
+
+  <!-- ============ TITLE ============ -->
+  <div id="title" class="screen">
+    <div class="logo">
+      <div class="logo-small">A 1v1 3D FIGHTING GAME</div>
+      <h1>REALM<span>CLASH</span></h1>
+    </div>
+    <div class="menu">
+      <button data-action="local">LOCAL VERSUS</button>
+      <button data-action="training">TRAINING</button>
+      <button data-action="controls">CONTROLS</button>
+      <button data-action="options">OPTIONS</button>
+    </div>
+    <div class="foot">Build: Stage 1–6 + polish · 3 fighters · local 2-player · best-of-3 rounds · full combat, combos &amp; ultimates · music, VFX &amp; announcer</div>
+  </div>
+
+  <!-- ============ SETUP (fighters + arena) ============ -->
+  <div id="setup" class="screen select hidden">
+    <div class="sel-head">
+      <h2>CHOOSE YOUR FIGHTERS</h2>
+      <div class="sel-mode" id="sel-mode">VERSUS · BEST OF 3</div>
+    </div>
+    <div class="pick left" id="pick-p1"></div>
+    <div class="pick right" id="pick-p2"></div>
+    <div class="sel-vs">VS</div>
+    <div class="sel-hint">drag a fighter to rotate them</div>
+    <div class="sel-foot">
+      <div class="arenas" id="arena-list"></div>
+      <div class="menu row">
+        <button data-action="back">BACK</button>
+        <button class="primary" data-action="fight">FIGHT!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div id="results" class="screen results hidden">
+    <div class="res-box">
+      <div class="res-label">MATCH OVER</div>
+      <div class="res-title" id="res-title">WINNER</div>
+      <div class="res-score" id="res-score">2 – 0</div>
+      <table class="res-stats" id="res-stats"></table>
+      <div class="menu row">
+        <button class="primary" data-action="restart">REMATCH</button>
+        <button data-action="setup">CHARACTER SELECT</button>
+        <button data-action="title">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONTROLS ============ -->
+  <div id="controls" class="screen hidden">
+    <h2>CONTROLS</h2>
+    <div class="ctl-grid">
+      <table>
+        <tr><th colspan="2">PLAYER 1 (keyboard left)</th></tr>
+        <tr><td>Walk forward / back</td><td><kbd>A</kbd> <kbd>D</kbd></td></tr>
+        <tr><td>Jump (hold a direction to jump that way)</td><td><kbd>W</kbd></td></tr>
+        <tr><td>Crouch</td><td><kbd>S</kbd></td></tr>
+        <tr><td>Sidestep into / out of screen</td><td><kbd>Q</kbd> <kbd>E</kbd></td></tr>
+        <tr><td>Dash / run (hold)</td><td>tap forward twice</td></tr>
+        <tr><td>Backdash</td><td>tap back twice</td></tr>
+        <tr><td>Attack buttons 1 · 2 · 3 · 4</td><td><kbd>F</kbd> <kbd>G</kbd> <kbd>C</kbd> <kbd>V</kbd></td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">PLAYER 2 (keyboard right)</th></tr>
+        <tr><td>Walk forward / back</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+        <tr><td>Jump</td><td><kbd>↑</kbd></td></tr>
+        <tr><td>Crouch</td><td><kbd>↓</kbd></td></tr>
+        <tr><td>Sidestep into / out of screen</td><td><kbd>Num7</kbd> <kbd>Num9</kbd> or <kbd>O</kbd> <kbd>L</kbd></td></tr>
+        <tr><td>Dash / run (hold)</td><td>tap forward twice</td></tr>
+        <tr><td>Backdash</td><td>tap back twice</td></tr>
+        <tr><td>Attack buttons 1 · 2 · 3 · 4</td><td><kbd>J</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>M</kbd> or <kbd>Num4</kbd> <kbd>Num5</kbd> <kbd>Num1</kbd> <kbd>Num2</kbd></td></tr>
+      </table>
+      <table id="movelist">
+        <tr><th colspan="3">MOVE LIST (both players)</th></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">DEFENCE</th></tr>
+        <tr><td>Stand block (highs &amp; mids)</td><td>hold back</td></tr>
+        <tr><td>Low block</td><td>hold down-back</td></tr>
+        <tr><td>Duck highs &amp; throws</td><td>crouch</td></tr>
+        <tr><td>Break a grab/throw</td><td>press 1 or 2 right after being grabbed</td></tr>
+        <tr><td>Parry → automatic Counter Attack</td><td>2+4 just before a high/mid hits</td></tr>
+        <tr><td>Evade straight attacks</td><td>sidestep</td></tr>
+        <tr><td>Counter hit (+25% dmg)</td><td>hit them during their attack startup/recovery</td></tr>
+        <tr><td>Chains</td><td>1 → 2, 1 → 3, 3 → 2, 2 → 4, d+1 → d+4 …</td></tr>
+        <tr><td>Perfect guard (no chip, pushes them back)</td><td>press back just as the attack lands</td></tr>
+        <tr><td>Special meter</td><td>fills as you deal &amp; take damage</td></tr>
+        <tr><td><b>ULTIMATE</b> (invincible startup)</td><td>1+2 when the meter is full</td></tr>
+        <tr><td>Juggle</td><td>launch them, keep hitting while airborne</td></tr>
+        <tr><td>Wall splat</td><td>big hits near the wall pin them there</td></tr>
+        <tr><td>Quick get-up</td><td>press any button while down</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">CHARACTER SELECT (each player, own keys)</th></tr>
+        <tr><td>Change fighter / outfit</td><td>left·right / up·down</td></tr>
+        <tr><td>Rotate fighter</td><td>hold sidestep keys, or drag with the mouse</td></tr>
+        <tr><td>Preview next special</td><td>3</td></tr>
+        <tr><td>READY / un-ready</td><td>1 / 2</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">MATCH RULES</th></tr>
+        <tr><td>Versus</td><td>best of 3 rounds · 60 s each</td></tr>
+        <tr><td>Time up</td><td>more health wins · equal = draw</td></tr>
+        <tr><td>PERFECT!</td><td>K.O. without taking damage</td></tr>
+        <tr><td>Between rounds</td><td>health refills · meter carries over</td></tr>
+        <tr><td>Training</td><td>no clock, no K.O., auto refill</td></tr>
+      </table>
+    </div>
+    <p class="dim">"Forward" always means toward your opponent, so controls flip automatically when you switch sides.
+      Gamepads: first pad = P1, second = P2 (stick/D-pad move, LB/RB sidestep).</p>
+    <div class="menu row"><button data-action="back">BACK</button></div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause" class="screen dim-bg hidden">
+    <h2>PAUSED</h2>
+    <div class="menu">
+      <button data-action="resume">RESUME</button>
+      <button data-action="restart">RESTART</button>
+      <button data-action="setup">FIGHTER &amp; ARENA SELECT</button>
+      <button data-action="controls">CONTROLS</button>
+      <button data-action="options">OPTIONS</button>
+      <button data-action="title">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ============ OPTIONS ============ -->
+  <div id="options" class="screen dim-bg hidden">
+    <h2>OPTIONS</h2>
+    <div class="opt-grid">
+      <div class="opt-col">
+        <h3>AUDIO</h3>
+        <label class="opt-row">MASTER <input type="range" min="0" max="100" data-opt="master"><b data-val="master"></b></label>
+        <label class="opt-row">MUSIC <input type="range" min="0" max="100" data-opt="music"><b data-val="music"></b></label>
+        <label class="opt-row">EFFECTS <input type="range" min="0" max="100" data-opt="sfx"><b data-val="sfx"></b></label>
+        <label class="opt-row">CROWD &amp; AMBIENCE <input type="range" min="0" max="100" data-opt="ambience"><b data-val="ambience"></b></label>
+        <label class="opt-row">ANNOUNCER <input type="range" min="0" max="100" data-opt="voice"><b data-val="voice"></b></label>
+        <div class="opt-note" id="opt-voice-note"></div>
+      </div>
+      <div class="opt-col">
+        <h3>VISUALS</h3>
+        <button class="opt-toggle" data-toggle="shake">SCREEN SHAKE <b></b></button>
+        <button class="opt-toggle" data-toggle="flash">HIT FLASHES <b></b></button>
+        <button class="opt-toggle" data-toggle="trails">MOTION TRAILS <b></b></button>
+        <button class="opt-toggle" data-toggle="quality">GRAPHICS <b></b></button>
+        <div class="opt-note">LOW turns off shadows and renders at lower resolution, for slower computers.</div>
+      </div>
+    </div>
+    <div class="menu row">
+      <button data-action="opt-test">TEST SOUND</button>
+      <button data-action="opt-reset">RESET TO DEFAULTS</button>
+      <button class="primary" data-action="back">BACK</button>
+    </div>
+  </div>
+
+  <div id="boot-error" class="hidden"></div>
+
+  <!-- Three.js r149 (last release with a classic-script build, so the game runs from file:// with no server) -->
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+<!-- r149 has no classic GLTFLoader build: load the module one against the global THREE (used by GLB fighters such as Onyx Fang) -->
+<script type="importmap">{ "imports": { "three": "./js/vendor/three-global-shim.js" } }</script>
+<script type="module">
+  import { GLTFLoader } from 'https://unpkg.com/three@0.149.0/examples/jsm/loaders/GLTFLoader.js';
+  THREE.GLTFLoader = GLTFLoader;
+  window.dispatchEvent(new Event('gltf-loader-ready'));
+</script>
+  <script src="js/core/Config.js"></script>
+  <script src="js/core/Settings.js"></script>
+  <script src="js/core/InputManager.js"></script>
+  <script src="js/data/characters.js"></script>
+  <script src="js/data/moves.js"></script>
+  <script src="js/data/throws.js"></script>
+  <script src="js/systems/FighterModel.js"></script>
+  <script src="js/systems/AnimationController.js"></script>
+  <script src="js/systems/PlayerController.js"></script>
+  <script src="js/systems/HitboxSystem.js"></script>
+  <script src="js/systems/CameraController.js"></script>
+  <script src="js/systems/ComboSystem.js"></script>
+  <script src="js/systems/GrappleSystem.js"></script>
+  <script src="js/systems/CombatSystem.js"></script>
+  <script src="js/systems/MatchManager.js"></script>
+  <script src="js/systems/EffectsManager.js"></script>
+  <script src="js/systems/FighterFX.js"></script>
+  <script src="js/systems/AudioManager.js"></script>
+  <script src="js/arenas/ArenaKit.js"></script>
+  <script src="js/arenas/UndergroundClub.js"></script>
+  <script src="js/arenas/RooftopShowdown.js"></script>
+  <script src="js/arenas/AbandonedTemple.js"></script>
+  <script src="js/systems/ArenaManager.js"></script>
+  <script src="js/systems/UIManager.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/dev/CombatTests.js"></script>
+  <script src="js/dev/ThrowTests.js"></script>
+</body>
+</html>
