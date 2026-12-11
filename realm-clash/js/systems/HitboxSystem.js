@@ -8,6 +8,8 @@ RC.HitboxSystem = class {
   // bone, radius, local offset along the bone, zone (high/mid/low)
   static HURTBOXES = [
     { bone: 'head',   r: 0.13, off: [0, 0.11, 0],  zone: 'high' },
+    // fills the gap between head and chest, where a taller fighter's straight punches arrive
+    { bone: 'neck',   r: 0.1,  off: [0, 0.04, 0],  zone: 'high' },
     { bone: 'chest',  r: 0.19, off: [0, 0.16, 0],  zone: 'mid' },
     { bone: 'spine',  r: 0.16, off: [0, 0.06, 0],  zone: 'mid' },
     { bone: 'hips',   r: 0.16, off: [0, 0, 0],     zone: 'mid' },

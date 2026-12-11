@@ -60,12 +60,26 @@ Directions are relative to your opponent: `f` = toward them, `b` = away, `d` = d
 
 Specials need no meter. Ultimates need a **full special meter**, which fills as you deal *and* take damage.
 
-| Input | ARIA KADE (Street Kickboxing) | GORAN STAHL (Iron Grappling) | ADAM THIAGO (Pro Wrestling Powerhouse) |
-|---|---|---|---|
-| 3+4 | **Cyclone Heel**: spinning kick, knockdown, wall splat | **Forge Uppercut**: launcher | **Thunder Lariat**: charging clothesline, big reach, knockdown, wall splat |
-| f+3+4 | **Flash Step Jab**: dash punch, reaches ~2.6 m, chains into 3 / 4 | **Iron Embrace**: command grab; catches crouchers and can't be broken | **Titan Bomb**: command slam (38 damage); can't be broken |
-| d+3+4 | **Skybreaker**: rising kick launcher | **Anvil Drop**: hammer slam, hits opponents lying down and bounces them up | **Crater Knee**: rising knee launcher |
-| **1+2** (full meter) | **ULT: Tempest Rush**: 9-hit cinematic flurry | **ULT: Meltdown Finisher**: body blows, uppercut, slam | **ULT: Main Event**: lariat opener, uppercut, knee, slam, finishing lariat |
+| Input | ARIA KADE (Street Kickboxing) | GORAN STAHL (Iron Grappling) | ADAM THIAGO (Pro Wrestling Powerhouse) | ONYX FANG (Ashen Realm Grappling) |
+|---|---|---|---|---|
+| 3+4 | **Cyclone Heel**: spinning kick, knockdown, wall splat | **Forge Uppercut**: launcher | **Thunder Lariat**: charging clothesline, big reach, knockdown, wall splat | **Fang Breaker**: both claws raised and raked down, knockdown, wall splat |
+| f+3+4 | **Flash Step Jab**: dash punch, reaches ~2.6 m, chains into 3 / 4 | **Iron Embrace**: command grab; catches crouchers and can't be broken | **Titan Bomb**: command slam (38 damage); can't be broken | **Shadow Pounce**: panther leap across the arena, knockdown |
+| d+3+4 | **Skybreaker**: rising kick launcher | **Anvil Drop**: hammer slam, hits opponents lying down and bounces them up | **Crater Knee**: rising knee launcher | **Rising Claw**: upward claw launcher |
+| **1+2** (full meter) | **ULT: Tempest Rush**: 9-hit cinematic of her own kicks and knees | **ULT: Meltdown Finisher**: liver blow, headbutt, hammer, uppercut, slam | **ULT: Main Event**: chops, forearm, European uppercut, knee, finishing lariat | **ULT: Ashen Eclipse**: claw rakes, backhand, rising claw, Fang Breaker |
+
+### Each fighter's own moves and strings
+
+Every fighter has command moves (direction + button) that only they have, and their strings branch from the shared opener into their own follow-ups.
+Each ultimate is built from that fighter's own moves.
+
+| | Command moves | Strings |
+|---|---|---|
+| **ARIA** | **b+1** Elbow Spike (fast mid) · **df+4** Switch Kick (body kick) · **b+4** Crescent Axe (overhead heel, knockdown on counter) · **f+3** Flying Knee (launcher) | **1, 4, 4** · **b+1, 4, 4** · **4, 4** (Spinning Back Kick, wall splat) |
+| **GORAN** | **f+1** Liver Breaker · **df+2** Smelter Hammer (overhead fist) · **b+1** Shoulder Tackle (knockdown, wall splat) · **db+3** Rivet Stomp (low) | **1, 1** (Foundry Headbutt) · **f+1, 2** · **2, 2** |
+| **ADAM** | **f+1** Knife-Edge Chop · **b+2** Forearm Smash · **f+4** Big Boot (knockdown) · **df+2** European Uppercut (launcher) · **f+3** Dropkick (knockdown, wall splat) | **1, 1, 2** · **f+1, 2** · **2, 4** (Big Boot) |
+| **ONYX** | **df+1** Claw Rake · **b+2** Obsidian Backhand (spinning, wall splat) · **db+4** Panther Tail (low spinning sweep, knockdown) | **1, 1, 2** · **df+1, 2** · **3, 2** |
+
+"f" is toward the opponent, "b" away, "d" down, "df" down-forward, "db" down-back.
 
 Adam is the slowest fighter and hits the hardest. His moves have long startup, so land them as punishes or at the end of a combo.
 
@@ -111,7 +125,21 @@ All of this runs in the deterministic simulation, so an online server would repl
 - Hitting an opponent during their attack's startup or recovery is a **COUNTER HIT** (+25% damage, longer stun, some moves knock down).
 - Press any button while down to get up sooner.
 
-Gamepads: the first pad connected is P1 and the second is P2. Use the stick or D-pad to move and LB/RB to sidestep. X/Y/A/B are 1/2/3/4.
+### Controller (PlayStation / Xbox)
+The first controller is P1 and the second is P2. **Options → CONTROLLERS** swaps them, so one player can use the keyboard and the other the only controller.
+A notice shows when a controller connects.
+
+| Button (PlayStation / Xbox) | In a fight | In menus |
+|---|---|---|
+| Left stick or D-pad | move, crouch, jump | move between buttons, slide volumes |
+| □ / X, △ / Y, ✕ / A, ○ / B | 1, 2, 3, 4 (left punch, right punch, left kick, right kick) | ✕ / A selects, ○ / B goes back |
+| L1 / LB, R1 / RB, right stick up/down | sidestep in / out | rotate fighter (select screen) |
+| L2 / LT | 1+3 grab | |
+| R2 / RT | 3+4 special | |
+| L3 (click left stick) | 1+2 ultimate | |
+| R3 (click right stick) | 2+4 parry | |
+| START / Menu | pause / resume | FIGHT! on the select screen |
+| SELECT / View | | next arena on the select screen |
 `Esc` pauses (Resume / Restart / Fighter & Arena Select / Main Menu). `H` hides the controls strip.
 `F3` shows hurtboxes (yellow/red/blue by zone), live attack hitboxes (red) and a state readout.
 `F4` fills both players' meters, a practice aid for trying the ultimates (training refills them automatically).
@@ -187,6 +215,7 @@ serve.ps1                zero-dependency local web server
 js/core/Config.js        all tuning numbers, key bindings, input packing (for netcode)
 js/core/Settings.js      player options (volumes, effects, quality), saved in localStorage
 js/core/InputManager.js  keyboard + gamepad → per-player input each frame
+js/core/PadMenu.js       controller navigation for the menus, Start to pause
 js/data/characters.js    roster: name, style, stats, outfits, specials, body build
 js/data/moves.js         every attack as data: frames, damage, level, hitboxes, chains,
                          specials and ultimates (with their cinematic scripts)

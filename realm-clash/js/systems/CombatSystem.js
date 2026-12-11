@@ -246,7 +246,7 @@ RC.CombatSystem = class {
     c.t++;
     att.moveFrame += s.speed;
     att.stateFrame++;
-    if (pose.spin) att.visualSpin = Math.PI * 2 * RC.M.smooth(Math.min(1, att.moveFrame / (pose.startup + pose.active)));
+    if (pose.spin) att.visualSpin = Math.PI * 2 * RC.M.smooth(Math.min(1, att.moveFrame / (pose.spinEnd || (pose.startup + pose.active))));
 
     // hold the victim in front of the attacker (lifted / slammed as scripted)
     const front = att.pos.clone().addScaledVector(dir, 0.85 * att.character.build.height);

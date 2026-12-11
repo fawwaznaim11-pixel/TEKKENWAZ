@@ -28,6 +28,7 @@ RC.Game = class {
     this.match = new RC.MatchManager(this.scene, this.hitboxes);
     this.cam = new RC.CameraController(this.camera);
     this.ui = new RC.UIManager(this);
+    this.padMenu = new RC.PadMenu(this);   // controller navigation for the menus
 
     this.mode = 'attract';          // attract (title menus) | select | fight | paused | results
     this.matchType = 'versus';      // versus | training
@@ -304,6 +305,7 @@ RC.Game = class {
     const step = (1 / RC.Config.SIM_HZ) * this.match.timeScale;
     this.acc += Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
+    this.padMenu.poll();
     let n = 0;
     while (this.acc >= step && n < RC.Config.MAX_STEPS_PER_FRAME) {
       this._tick();

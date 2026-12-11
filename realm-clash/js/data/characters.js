@@ -66,7 +66,7 @@ RC.Characters = [
     specialMove: 'thunderLariat',
     moveset: { n: 'thunderLariat', f: 'titanBomb', d: 'craterKnee', ult: 'mainEvent' },
     specials: ['Thunder Lariat (running clothesline)', 'Titan Bomb (command slam)', 'Crater Knee (launcher)', 'ULT: Main Event'],
-    pushWidth: 1.25,                      // at his full 1.3 width, two Adams held each other out of punching range
+    pushWidth: 1.12,                      // at his full 1.3 width, two Adams held each other out of punching range
     build: {
       height: 1.1, shoulders: 1.3, hips: 1.12, limbs: 1.2, torso: 1.2, headSize: 1.03,
       hair: 'mask', pads: false, gender: 'm', top: 'bare', legs: 'tights',
@@ -84,9 +84,9 @@ RC.Characters = [
     bio: 'A disgraced arena champion who fights in a rune-bound obsidian panther mask.',
     stats: { strength: 9, speed: 5, defence: 8 },
     special: 'Fang Breaker',
-    specialMove: 'anvilDrop',
-    moveset: { n: 'anvilDrop', f: 'titanBomb', d: 'forgeUppercut', ult: 'mainEvent' },
-    specials: ['Fang Breaker (overhead slam)', 'Obsidian Drop (command slam)', 'Rising Claw (launcher)', 'ULT: Main Event'],
+    specialMove: 'fangBreaker',
+    moveset: { n: 'fangBreaker', f: 'shadowPounce', d: 'risingClaw', ult: 'ashenEclipse' },
+    specials: ['Fang Breaker (overhead claw slam)', 'Shadow Pounce (leaping claws)', 'Rising Claw (launcher)', 'ULT: Ashen Eclipse'],
     glb: 'assets/characters/onyx.glb',   // skinned to the FighterModel skeleton; the build numbers line the joints up with it
     pushWidth: 1.15,                      // his 1.47 shoulders on a 1.0 frame kept jabs out of reach both ways
     build: {

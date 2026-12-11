@@ -268,6 +268,96 @@ RC.runCombatTests = function () {
       } finally { M.start(['aria', 'goran'], [0, 0], game.arenas.def); }
       return { log: out.join(' ') || 'all connect' };
     }, r => r.log === 'all connect'],
+
+    /* ---- per-fighter command moves, strings and ultimates ---- */
+    ['Every command move comes out from its input and connects', () => {
+      const out = [];
+      const dirIn = { f: { right: true }, b: { left: true }, d: { down: true }, df: { down: true, right: true }, db: { down: true, left: true } };
+      const btn = { 1: 'lp', 2: 'rp', 3: 'lk', 4: 'rk' };
+      try {
+        for (const ch of RC.Characters) {
+          for (const m of Object.values(RC.Moves).filter(x => x.owner === ch.id && x.cmd)) {
+            const [d, b] = m.cmd.split('+');
+            for (const dist of [0.6, 1.1]) {
+              M.start([ch.id, 'goran'], [0, 0], game.arenas.def);
+              M.resetRound(); M.phase = 'fight';
+              place(dist);
+              for (let i = 0; i < 6; i++) M.step([E, E]);
+              let started = false, hit = false;
+              for (let i = 0; i < 70; i++) {
+                const inp = Object.assign({}, E, i < 4 ? dirIn[d] : {}, i >= 1 && i < 3 ? { [btn[b]]: true } : {});
+                M.step([inp, E]);
+                for (const e of M.events) {
+                  if (e.type === 'attackStart' && e.move.id === m.id) started = true;
+                  if (e.type === 'hit' && e.move.id === m.id) hit = true;
+                }
+              }
+              if (!started) out.push(`${m.id}:no-start`);
+              else if (!hit) out.push(`${m.id}@${dist}:miss`);
+            }
+          }
+        }
+      } finally { M.start(['aria', 'goran'], [0, 0], game.arenas.def); }
+      return { log: out.join(' ') || 'all connect' };
+    }, r => r.log === 'all connect'],
+    ['Every fighter string chains into its own follow-up', () => {
+      const out = [];
+      const btnOf = { jab: 'lp', heavyPunch: 'rp', leftKick: 'lk', rightKick: 'rk' };
+      const dirIn = { f: { right: true }, b: { left: true }, d: { down: true }, df: { down: true, right: true }, db: { down: true, left: true } };
+      const num = { 1: 'lp', 2: 'rp', 3: 'lk', 4: 'rk' };
+      try {
+        for (const ch of RC.Characters) {
+          const pairs = [];
+          for (const [op, ch2] of Object.entries(RC.CharacterChains[ch.id] || {})) for (const [b, nx] of Object.entries(ch2)) pairs.push([op, b, nx]);
+          for (const m of Object.values(RC.Moves).filter(x => x.owner === ch.id && x.cmd && x.chains)) for (const [b, nx] of Object.entries(m.chains)) pairs.push([m.id, b, nx]);
+          for (const [op, b, nx] of pairs) {
+            M.start([ch.id, 'goran'], [0, 0], game.arenas.def);
+            M.resetRound(); M.phase = 'fight';
+            place(1.0);
+            for (let i = 0; i < 6; i++) M.step([E, E]);
+            const om = RC.Moves[op];
+            const [d, ob] = om.cmd ? om.cmd.split('+') : ['', null];
+            const first = ob ? num[ob] : btnOf[op];
+            const log = [];
+            for (let i = 0; i < 90; i++) {
+              const inp = Object.assign({}, E, i < 4 && d ? dirIn[d] : {}, i >= 1 && i < 3 ? { [first]: true } : {}, i >= 7 && i < 9 ? { [b]: true } : {});
+              M.step([inp, E]);
+              for (const e of M.events) if (e.type === 'hit') log.push(`${e.move.id}:c${e.combo}`);
+            }
+            if (!log.includes(`${op}:c1`) || !log.includes(`${nx}:c2`)) out.push(`${ch.id} ${op}>${nx} [${log.join(',')}]`);
+          }
+        }
+      } finally { M.start(['aria', 'goran'], [0, 0], game.arenas.def); }
+      return { log: out.join(' ') || 'all chain' };
+    }, r => r.log === 'all chain'],
+    ['Every ultimate plays its own cinematic', () => {
+      const out = [];
+      try {
+        for (const ch of RC.Characters) {
+          M.start([ch.id, 'goran'], [0, 0], game.arenas.def);
+          M.resetRound(); M.phase = 'fight';
+          place(1.6);
+          for (let i = 0; i < 6; i++) M.step([E, E]);
+          M.fighters[0].meter = 100;
+          let end = false, dealt = 0;
+          // (M.start puts the match in training, which refills health: add up the hits instead)
+          for (let i = 0; i < 480; i++) {
+            M.step([Object.assign({}, E, i < 2 ? { lp: true, rp: true } : {}), E]);
+            for (const e of M.events) { if (e.type === 'cineEnd') end = true; if (e.type === 'hit' && e.attacker.index === 0) dealt += e.dmg; }
+          }
+          if (!end || dealt < 45) out.push(`${ch.id}:${end ? 'end' : 'no-end'},${dealt}dmg`);
+        }
+      } finally { M.start(['aria', 'goran'], [0, 0], game.arenas.def); }
+      return { log: out.join(' ') || 'all ultimates' };
+    }, r => r.log === 'all ultimates'],
+    ['No two fighters share a special or ultimate', () => {
+      const seen = {}, dup = [];
+      for (const ch of RC.Characters) for (const k of ['n', 'f', 'd', 'ult']) {
+        const id = ch.moveset[k];
+        if (seen[id]) dup.push(`${id}:${seen[id]}+${ch.id}`); else seen[id] = ch.id;
+      }
+      return { log: dup.join(' ') || 'all unique' };
+    }, r => r.log === 'all unique'],
   ];
 
   // ---- helpers for the match-flow tests ----

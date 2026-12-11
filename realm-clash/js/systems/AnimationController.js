@@ -17,6 +17,8 @@ RC.AnimationController = class {
   static ROT_JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'uArmL', 'fArmL', 'handL', 'uArmR', 'fArmR', 'handR'];
   static LEGS = ['legL', 'legR']; // [forward z, lift, spread, toe yaw]
   static OVR = ['ovL', 'ovR'];    // [thighX, thighY, thighZ, shinX, weight] direct leg control
+  // attack animations that script their own wind-up (skip the generic anticipation)
+  static OWN_WINDUP = ['uppercut', 'slam', 'lariat', 'axeKick', 'headbutt', 'hammerFist', 'stomp', 'chop', 'forearm', 'euroUpper', 'clawRake', 'clawSlam', 'risingClaw'];
 
   constructor(model) {
     this.model = model;
@@ -1106,6 +1108,325 @@ RC.AnimationController = class {
         p.head[0] -= 0.15 * e;
         break;
       }
+
+      /* ---------------- ARIA ---------------- */
+      case 'elbow':
+        // short left elbow driven straight through the chest
+        this._aim(p, e, -0.6, 0.05, -0.1);
+        p.spine[0] += 0.22 * e;
+        p.hipsY -= 0.05 * e;
+        p.uArmL = L(p.uArmL, [-1.75, 0, 0.15], e);
+        p.fArmL = L(p.fArmL, [-2.5, 0, 0], e);
+        p.uArmR = L(p.uArmR, [-1.1, 0, 0.45], e);
+        p.legL[0] += 0.14 * e;
+        break;
+
+      case 'switchKick':
+        // quick body roundhouse off the rear leg, turning the hips over
+        this._aim(p, e, 0.2, 0.08, 0.05);
+        p.spine[0] -= 0.3 * e;
+        p.spine[2] += 0.22 * e;
+        p.head[0] += 0.2 * e;
+        p.uArmL = L(p.uArmL, [-1.3, 0, -0.6], e);
+        p.uArmR = L(p.uArmR, [-0.6, 0, 0.9], e);
+        p.fArmR = L(p.fArmR, [-1.2, 0, 0], e);
+        p.ovR = [-1.62 * e, 0, 0.1 * e, 1.8 * (1 - e) + 0.08, w];
+        p.legL[0] -= 0.08 * e;
+        p.legL[3] += 0.6 * e;                 // pivot on the standing toe
+        break;
+
+      case 'backKick':
+        // spins round (visualSpin) and pistons the heel out from a chamber
+        this._aim(p, e, 0.05, 0, 0);
+        p.spine[0] -= 0.55 * e;
+        p.spine[2] -= 0.2 * e;
+        p.head[0] += 0.4 * e;
+        p.uArmL = [-0.9, 0, -0.8];
+        p.uArmR = [-0.9, 0, 0.8];
+        p.fArmL = [-1.8, 0, 0];
+        p.fArmR = [-1.8, 0, 0];
+        p.ovR = [-1.52 * e, 0, -0.1 * e, 2.0 * (1 - e) + 0.02, w];
+        p.hipsY -= 0.05 * e;
+        break;
+
+      case 'axeKick': {
+        // straight leg swings up past the head, then the heel chops down
+        const tUp = m.startup * 0.8;
+        const up = Math.min(1, f.moveFrame / Math.max(1, tUp));
+        const down = f.moveFrame >= tUp ? Math.min(1, (f.moveFrame - tUp) / (m.startup - tUp + 2)) : 0;
+        const k = f.moveFrame < m.startup + m.active ? 1 : e;
+        this._aim(p, k, 0.1, 0, 0);
+        p.spine[0] -= (0.45 * up - 0.55 * down) * k;
+        p.head[0] += (0.3 * up - 0.2 * down) * k;
+        p.uArmL = L(p.uArmL, [-0.7, 0, -1.0], k);
+        p.uArmR = L(p.uArmR, [-0.7, 0, 1.0], k);
+        p.ovR = [(-2.75 * up + 1.25 * down) * k, 0, 0.1 * k, 0.05, Math.min(1, k * 1.6)];
+        p.hipsY += (0.04 * up - 0.1 * down) * k;
+        break;
+      }
+
+      case 'flyingKnee': {
+        // leaps in with the lead knee up and the rear fist cocked overhead
+        const air = Math.sin(Math.min(1, f.moveFrame / (m.startup + m.active)) * Math.PI);
+        this._aim(p, e, -0.1, 0, -0.1);
+        p.hipsY += 0.3 * air;
+        p.spine[0] -= 0.12 * e;
+        p.head[0] += 0.1 * e;
+        p.uArmL = L(p.uArmL, [-0.4, 0, -0.7], e);
+        p.uArmR = L(p.uArmR, [-2.6, 0, 0.3], e);
+        p.fArmR = L(p.fArmR, [-1.0, 0, 0], e);
+        p.ovL = [-1.85 * e, 0, -0.05 * e, 2.3 * e + 0.05, w];
+        p.ovR = [0.35 * e, 0, 0.05 * e, 1.5 * e, w * 0.85];
+        break;
+      }
+
+      /* ---------------- GORAN ---------------- */
+      case 'headbutt': {
+        // grabs the collar, rears back, then drives the forehead in
+        const pull = f.moveFrame < m.startup ? Math.sin((f.moveFrame / m.startup) * Math.PI) : 0;
+        this._aim(p, e, 0, 0, 0);
+        p.spine[0] += 0.42 * e - 0.3 * pull;
+        p.chest[0] += 0.22 * e - 0.15 * pull;
+        p.neck[0] += 0.3 * e - 0.2 * pull;
+        p.head[0] += 0.35 * e - 0.3 * pull;
+        p.uArmL = L(p.uArmL, [-1.5, 0, 0.35], e);
+        p.fArmL = L(p.fArmL, [-1.0, 0, 0], e);
+        p.uArmR = L(p.uArmR, [-1.5, 0, -0.35], e);
+        p.fArmR = L(p.fArmR, [-1.0, 0, 0], e);
+        p.legL[0] += 0.18 * e;
+        p.hipsY -= 0.06 * e;
+        break;
+      }
+
+      case 'bodyBlow':
+        // dips under and buries a left hook in the ribs
+        this._aim(p, e, -0.3, 0.1, -0.05);
+        p.hipsY -= 0.16 * e;
+        p.spine[0] += 0.35 * e;
+        p.spine[2] -= 0.15 * e;
+        p.head[0] -= 0.25 * e;
+        p.uArmL = L(p.uArmL, [-1.3, 0, 0.22], e);
+        p.fArmL = L(p.fArmL, [-0.8, 0, 0], e);
+        p.uArmR = L(p.uArmR, [-1.3, 0, 0.3], e);
+        p.legL[0] += 0.22 * e;
+        break;
+
+      case 'hammerFist': {
+        // right fist raised like a forge hammer, then brought straight down
+        const raise = f.moveFrame < m.startup * 0.6 ? Math.min(1, f.moveFrame / (m.startup * 0.45)) : 0;
+        const strike = f.moveFrame >= m.startup * 0.6 ? e : 0;
+        this._aim(p, Math.max(raise, strike), 0.25, 0.05, 0.1);
+        p.uArmR = L(p.uArmR, [-3.0, 0, -0.1], raise);
+        p.fArmR = L(p.fArmR, [-1.2, 0, 0], raise);
+        p.spine[0] -= 0.2 * raise;
+        p.uArmL = L(p.uArmL, [-1.1, 0, -0.5], Math.max(raise, strike));
+        if (strike > 0) {
+          p.uArmR = L(p.uArmR, [-1.6, 0, 0.1], strike);
+          p.fArmR = L(p.fArmR, [-0.3, 0, 0], strike);
+          p.spine[0] += 0.35 * strike;
+          p.chest[0] += 0.2 * strike;
+          p.hipsY -= 0.12 * strike;
+          p.legL[0] += 0.15 * strike;
+        }
+        break;
+      }
+
+      case 'shoulderCharge':
+        // turns the lead shoulder in and runs through the opponent
+        this._aim(p, e, -0.9, -0.2, -0.2);
+        p.hipsY -= 0.12 * e;
+        p.spine[0] += 0.55 * e;
+        p.uArmL = L(p.uArmL, [-0.45, 0, -0.3], e);
+        p.fArmL = L(p.fArmL, [-2.2, 0, 0], e);
+        p.uArmR = L(p.uArmR, [-0.9, 0, 0.3], e);
+        p.fArmR = L(p.fArmR, [-2.2, 0, 0], e);
+        p.legL[0] += 0.3 * e;
+        p.legR[0] -= 0.3 * e;
+        break;
+
+      case 'stomp': {
+        // knee lifts high, then the heel stamps down onto the shin
+        const lift = f.moveFrame < m.startup ? e : 0;
+        const k = f.moveFrame < m.startup ? 0 : e;
+        const g2 = Math.max(lift, k);
+        this._aim(p, g2, -0.1, 0, -0.05);
+        p.ovL = [-1.3 * lift - 0.9 * k, 0, 0, 1.6 * lift + 0.2 * k, Math.min(1, g2 * 1.4)];
+        p.spine[0] += 0.22 * k - 0.1 * lift;
+        p.hipsY -= 0.16 * k;
+        p.uArmL = L(p.uArmL, [-0.9, 0, -0.6], g2);
+        p.uArmR = L(p.uArmR, [-1.2, 0, 0.5], g2);
+        break;
+      }
+
+      /* ---------------- ADAM ---------------- */
+      case 'chop': {
+        // open right hand cocked out wide, whipped across the chest
+        const cock = f.moveFrame < m.startup ? 1 - e : 0;
+        this._aim(p, e, 0.2, 0.08, 0.1);
+        p.chest[1] -= 0.4 * cock;
+        p.uArmR = L(L(p.uArmR, [-1.4, 0, 1.3], cock), [-1.6, 0, -0.1], e);
+        p.fArmR = L(p.fArmR, [-0.15, 0, 0], e);
+        p.handR = [0, 0, -0.6 * e];
+        p.uArmL = L(p.uArmL, [-1.2, 0, -0.5], e);
+        p.fArmL = L(p.fArmL, [-1.6, 0, 0], e);
+        p.legR[0] -= 0.05 * e;
+        break;
+      }
+
+      case 'forearm': {
+        // bent right arm swung down across the jaw
+        const cock = f.moveFrame < m.startup ? 1 - e : 0;
+        this._aim(p, e, 0.3, 0.1, 0.1);
+        p.uArmR = L(L(p.uArmR, [-2.4, 0, 0.8], cock), [-1.65, 0, 0.15], e);
+        p.fArmR = L(p.fArmR, [-1.35, 0, 0], e);
+        p.spine[0] += 0.3 * e;
+        p.hipsY -= 0.08 * e;
+        p.legL[0] += 0.2 * e;
+        break;
+      }
+
+      case 'bigBoot':
+        // tall straight-leg kick to the face, leaning back
+        this._aim(p, e, 0.1, 0, 0);
+        p.spine[0] -= 0.4 * e;
+        p.head[0] += 0.3 * e;
+        p.uArmL = L(p.uArmL, [-0.6, 0, -0.7], e);
+        p.uArmR = L(p.uArmR, [-0.4, 0, 0.6], e);
+        p.fArmR = L(p.fArmR, [-0.6, 0, 0], e);
+        p.ovR = [-1.95 * e, 0, 0.05 * e, 1.6 * (1 - e) + 0.03, w];
+        p.legL[0] -= 0.1 * e;
+        break;
+
+      case 'euroUpper': {
+        // dips, then the right forearm drives up under the chin
+        const wind = f.moveFrame < m.startup ? 1 - e : 0;
+        this._aim(p, e, 0.25, 0.05, 0.1);
+        p.hipsY -= 0.18 * wind - 0.04 * e;
+        p.spine[0] += 0.35 * wind - 0.1 * e;
+        p.uArmR = L([-0.2, 0, 0.4], [-1.45, 0, 0.1], e);
+        p.fArmR = L([-0.8, 0, 0], [-0.9, 0, 0], e);
+        p.spine[0] += 0.12 * e;
+        p.uArmL = L(p.uArmL, [-1.0, 0, -0.5], e);
+        p.legR[0] += 0.1 * e;
+        break;
+      }
+
+      case 'dropKick': {
+        // springs up, tips back and drives both feet forward
+        const air = Math.sin(Math.min(1, f.moveFrame / (m.startup + m.active)) * Math.PI);
+        this._aim(p, e, 0, 0, 0);
+        p.hipsY += 0.45 * air;
+        p.hips[0] = RC.M.lerp(p.hips[0], -0.9, e);
+        p.spine[0] += 0.25 * e;
+        p.head[0] += 0.3 * e;
+        p.uArmL = L(p.uArmL, [-0.3, 0, -1.2], e);
+        p.uArmR = L(p.uArmR, [-0.3, 0, 1.2], e);
+        p.fArmL = L(p.fArmL, [-0.4, 0, 0], e);
+        p.fArmR = L(p.fArmR, [-0.4, 0, 0], e);
+        p.ovL = [-0.72 * e, 0, -0.05 * e, 0.5 * (1 - e) + 0.05, w];
+        p.ovR = [-0.72 * e, 0, 0.05 * e, 0.5 * (1 - e) + 0.05, w];
+        break;
+      }
+
+      /* ---------------- ONYX ---------------- */
+      case 'clawRake': {
+        // left claw swept wide and raked across at chest height
+        const cock = f.moveFrame < m.startup ? 1 - e : 0;
+        this._aim(p, e, -0.45, -0.1, -0.15);
+        p.chest[1] += 0.45 * cock;
+        p.uArmL = L(L(p.uArmL, [-1.3, 0, -1.2], cock), [-1.62, 0, 0.25], e);
+        p.fArmL = L(p.fArmL, [-0.3, 0, 0], e);
+        p.handL = [-0.6 * e, 0, 0.3 * e];
+        p.spine[0] += 0.25 * e;
+        p.hipsY -= 0.12 * e;
+        p.legL[0] += 0.2 * e;
+        break;
+      }
+
+      case 'backfist':
+        // spins round (visualSpin) and whips the back of the right fist out
+        this._aim(p, e, 0.3, 0.08, 0.1);
+        p.uArmR = L(p.uArmR, [-1.62, 0, 0.2], e);
+        p.fArmR = L(p.fArmR, [-0.15, 0, 0], e);
+        p.uArmL = L(p.uArmL, [-0.9, 0, -0.5], e);
+        p.fArmL = L(p.fArmL, [-1.9, 0, 0], e);
+        p.spine[2] += 0.15 * e;
+        break;
+
+      case 'tailSweep':
+        // drops onto the hands and spins a low sweeping leg
+        this._crouchBase(p);
+        this._aim(p, e, 0.1, 0, 0);
+        p.hipsY = -0.58;
+        p.spine[0] += 0.55 * e;
+        p.uArmL = [-0.6, 0, -0.3];
+        p.fArmL = [-0.1, 0, 0];
+        p.uArmR = [-0.6, 0, 0.3];
+        p.fArmR = [-0.1, 0, 0];
+        p.ovR = [-1.45 * e, 0, 0.12 * e, 0.05 + 1.2 * (1 - e), w];
+        break;
+
+      case 'clawSlam': {
+        // both claws rise high, then rake down through the guard
+        const raise = f.moveFrame < m.startup * 0.65 ? Math.min(1, f.moveFrame / (m.startup * 0.5)) : 0;
+        const strike = f.moveFrame >= m.startup * 0.65 ? e : 0;
+        this._aim(p, Math.max(raise, strike), 0, 0, 0);
+        p.uArmL = L(p.uArmL, [-2.9, 0, -0.45], raise);
+        p.uArmR = L(p.uArmR, [-2.9, 0, 0.45], raise);
+        p.fArmL = L(p.fArmL, [-0.6, 0, 0], raise);
+        p.fArmR = L(p.fArmR, [-0.6, 0, 0], raise);
+        p.handL = [0.5 * raise, 0, 0];
+        p.handR = [0.5 * raise, 0, 0];
+        p.spine[0] -= 0.25 * raise;
+        p.head[0] += 0.2 * raise;
+        if (strike > 0) {
+          p.uArmL = L(p.uArmL, [-1.55, 0, 0.15], strike);
+          p.uArmR = L(p.uArmR, [-1.55, 0, -0.15], strike);
+          p.fArmL = L(p.fArmL, [-0.3, 0, 0], strike);
+          p.fArmR = L(p.fArmR, [-0.3, 0, 0], strike);
+          p.handL = [-0.7 * strike, 0, 0];
+          p.handR = [-0.7 * strike, 0, 0];
+          p.spine[0] += 0.35 * strike;
+          p.head[0] -= 0.25 * strike;
+          p.hipsY -= 0.12 * strike;
+          p.legL[0] += 0.25 * strike;
+          p.legR[0] -= 0.12 * strike;
+        }
+        break;
+      }
+
+      case 'pounce': {
+        // panther leap: low, long, both claws reaching
+        const air = Math.sin(Math.min(1, f.moveFrame / (m.startup + m.active)) * Math.PI);
+        this._aim(p, e, 0, 0, 0);
+        p.hipsY += 0.25 * air - 0.05 * e;
+        p.spine[0] += 0.55 * e;
+        p.chest[0] += 0.15 * e;
+        p.head[0] -= 0.45 * e;
+        p.uArmL = L(p.uArmL, [-1.75, 0, 0.15], e);
+        p.uArmR = L(p.uArmR, [-1.75, 0, -0.15], e);
+        p.fArmL = L(p.fArmL, [-0.3, 0, 0], e);
+        p.fArmR = L(p.fArmR, [-0.3, 0, 0], e);
+        p.handL = [-0.7 * e, 0, 0];
+        p.handR = [-0.7 * e, 0, 0];
+        p.ovL = [-1.2 * air, 0, -0.05 * air, 1.6 * air, w * 0.7 * air];
+        p.ovR = [0.4 * air, 0, 0.05 * air, 1.3 * air, w * 0.7 * air];
+        break;
+      }
+
+      case 'risingClaw': {
+        // coils low, then rips the right claw up through the chin
+        const wind = f.moveFrame < m.startup ? 1 - e : 0;
+        this._aim(p, e, 0.3, 0.05, 0.1);
+        p.hipsY -= 0.35 * wind - 0.08 * e;
+        p.spine[0] += 0.45 * wind - 0.15 * e;
+        p.head[0] -= 0.1 * e;
+        p.uArmR = L([-0.3, 0, 0.4], [-2.0, 0, 0.15], e);
+        p.fArmR = L([-0.6, 0, 0], [-0.35, 0, 0], e);
+        p.handR = [-0.8 * e, 0, 0];
+        p.uArmL = L(p.uArmL, [-0.8, 0, -0.6], e);
+        break;
+      }
     }
     this._anticipate(p, f, e);
   }
@@ -1116,7 +1437,7 @@ RC.AnimationController = class {
   _anticipate(p, f, e) {
     const m = f.move;
     if (!m || m.stance || m.level === 'throw' || f.moveFrame >= m.startup) return;
-    if (m.anim === 'uppercut' || m.anim === 'slam' || m.anim === 'lariat') return;   // these have their own wind-up
+    if (RC.AnimationController.OWN_WINDUP.includes(m.anim)) return;   // these have their own wind-up
     const k = f.moveFrame / Math.max(1, m.startup);
     const wind = Math.sin(Math.min(1, k / 0.6) * Math.PI) * (1 - e);
     if (wind <= 0) return;

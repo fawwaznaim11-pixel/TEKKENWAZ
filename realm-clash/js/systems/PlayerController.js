@@ -370,9 +370,37 @@ RC.PlayerController = class {
     return null;
   }
 
+  /** This fighter's own command moves (df+4, b+1 ...), most specific direction first. */
+  get commands() {
+    if (!this._cmds) {
+      const btn = { 1: 'lp', 2: 'rp', 3: 'lk', 4: 'rk' };
+      this._cmds = Object.values(RC.Moves)
+        .filter(m => m.owner === this.character.id && m.cmd)
+        .map(m => { const [dir, b] = m.cmd.split('+'); return { dir, btn: btn[b], id: m.id }; })
+        .sort((a, b) => b.dir.length - a.dir.length);
+    }
+    return this._cmds;
+  }
+
+  /** Direction the stick is held relative to the opponent: f b d df db or '' (neutral / up). */
+  _dirOf(c) {
+    const d = c.inp.down;
+    if (d && c.holdF) return 'df';
+    if (d && c.holdB) return 'db';
+    if (d) return 'd';
+    if (c.holdF) return 'f';
+    if (c.holdB) return 'b';
+    return '';
+  }
+
   _chooseAttack(c) {
     const r = (b) => this._recent(b);
     let id = this._comboMove(c, false);
+    if (!id) {
+      const dir = this._dirOf(c);
+      const cmd = dir && this.commands.find(k => k.dir === dir && r(k.btn));
+      if (cmd) id = cmd.id;
+    }
     if (!id) {
       if (c.inp.down && (r('lp') || r('rp'))) id = 'crouchJab';
       else if (c.inp.down && r('lk')) id = 'lowKick';
@@ -428,7 +456,7 @@ RC.PlayerController = class {
     this.moveFrame++;
 
     // kara: a single-button move pressed a frame before its partner upgrades to the 2-button move
-    if (this.moveFrame <= C.KARA_WINDOW && ['jab', 'heavyPunch', 'leftKick', 'rightKick', 'crouchJab', 'lowKick', 'sweep', 'highAttack'].includes(m.id)) {
+    if (this.moveFrame <= C.KARA_WINDOW && (m.cmd || ['jab', 'heavyPunch', 'leftKick', 'rightKick', 'crouchJab', 'lowKick', 'sweep', 'highAttack'].includes(m.id))) {
       const up = this._comboMove(c, true);
       if (up) { this.startMove(up); return; }
     }
@@ -437,13 +465,16 @@ RC.PlayerController = class {
 
     // chain into a follow-up once the move has connected; any press since
     // the move started counts, so fast "1,2" input works
-    if (m.chains && this.hasContact && this.moveFrame >= m.startup + m.active) {
-      for (const [btn, next] of Object.entries(m.chains)) {
+    const own = RC.CharacterChains[this.character.id];
+    const chains = (own && own[m.id]) || m.chains;
+    if (chains && this.hasContact && this.moveFrame >= m.startup + m.active) {
+      for (const [btn, next] of Object.entries(chains)) {
         if (this.buf[btn] > this.moveStart && this.used[btn] !== this.buf[btn]) { this.startMove(next); return; }
       }
     }
 
-    if (m.spin) this.visualSpin = Math.PI * 2 * RC.M.smooth(Math.min(1, this.moveFrame / (m.startup + m.active)));
+    // spinning strikes turn a full circle; spinEnd makes the turn finish by that frame so the blow lands facing forward
+    if (m.spin) this.visualSpin = Math.PI * 2 * RC.M.smooth(Math.min(1, this.moveFrame / (m.spinEnd || (m.startup + m.active))));
 
     const total = m.startup + m.active + m.recovery;
     // preview strings (select screen) flow straight into the next move

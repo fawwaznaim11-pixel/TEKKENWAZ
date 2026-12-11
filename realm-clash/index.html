@@ -51,6 +51,7 @@
       <div><b>P1</b> A/D move · W jump · S crouch · Q/E sidestep · attacks <kbd>F</kbd>1 <kbd>G</kbd>2 <kbd>C</kbd>3 <kbd>V</kbd>4</div>
       <div><b>P2</b> ←/→ move · ↑ jump · ↓ crouch · Num7/9 (O/L) sidestep · attacks <kbd>J</kbd>1 <kbd>K</kbd>2 <kbd>N</kbd>3 <kbd>M</kbd>4 (or Num 4 5 1 2)</div>
       <div class="dim">Hold BACK to block (crouch-back for lows) · 1+3 grab · 2+4 counter · specials 3+4 / f+3+4 / d+3+4 · <b>ULTIMATE 1+2 (full meter)</b> · H hide · F3 hitboxes · Esc pause</div>
+      <div class="dim">🎮 □△✕○ = 1 2 3 4 · L1/R1 sidestep · L2 grab · R2 special · L3 ultimate · R3 parry · START pause</div>
     </div>
     <pre id="debug" class="hidden"></pre>
   </div>
@@ -128,6 +129,18 @@
         <tr><td>Backdash</td><td>tap back twice</td></tr>
         <tr><td>Attack buttons 1 · 2 · 3 · 4</td><td><kbd>J</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>M</kbd> or <kbd>Num4</kbd> <kbd>Num5</kbd> <kbd>Num1</kbd> <kbd>Num2</kbd></td></tr>
       </table>
+      <table>
+        <tr><th colspan="2">CONTROLLER (PlayStation / Xbox)</th></tr>
+        <tr><td>Move, crouch, jump</td><td>left stick or D-pad</td></tr>
+        <tr><td>1 · 2 · 3 · 4</td><td><kbd>□</kbd> <kbd>△</kbd> <kbd>✕</kbd> <kbd>○</kbd> &nbsp;/&nbsp; <kbd>X</kbd> <kbd>Y</kbd> <kbd>A</kbd> <kbd>B</kbd></td></tr>
+        <tr><td>Sidestep into / out of screen</td><td><kbd>L1</kbd> <kbd>R1</kbd> or right stick up / down</td></tr>
+        <tr><td>Grab (1+3) · Special (3+4)</td><td><kbd>L2</kbd> · <kbd>R2</kbd></td></tr>
+        <tr><td>Ultimate (1+2) · Parry (2+4)</td><td><kbd>L3</kbd> · <kbd>R3</kbd> (click the sticks)</td></tr>
+        <tr><td>Pause / resume</td><td><kbd>START</kbd></td></tr>
+        <tr><td>Menus</td><td>stick to move · <kbd>✕</kbd>/<kbd>A</kbd> select · <kbd>○</kbd>/<kbd>B</kbd> back</td></tr>
+        <tr><td>Character select</td><td><kbd>□</kbd> ready · <kbd>✕</kbd> preview · <kbd>SELECT</kbd> arena · <kbd>START</kbd> fight</td></tr>
+        <tr><td>Who plays which pad</td><td>first pad P1, second P2 (swap in Options)</td></tr>
+      </table>
       <table id="movelist">
         <tr><th colspan="3">MOVE LIST (both players)</th></tr>
       </table>
@@ -165,7 +178,7 @@
       </table>
     </div>
     <p class="dim">"Forward" always means toward your opponent, so controls flip automatically when you switch sides.
-      Gamepads: first pad = P1, second = P2 (stick/D-pad move, LB/RB sidestep).</p>
+      On a controller, scroll this page with the stick and press ○ / B to go back.</p>
     <div class="menu row"><button data-action="back">BACK</button></div>
   </div>
 
@@ -202,6 +215,9 @@
         <button class="opt-toggle" data-toggle="trails">MOTION TRAILS <b></b></button>
         <button class="opt-toggle" data-toggle="quality">GRAPHICS <b></b></button>
         <div class="opt-note">LOW turns off shadows and renders at lower resolution, for slower computers.</div>
+        <h3>CONTROLLERS</h3>
+        <button class="opt-toggle" data-toggle="padSwap">FIRST CONTROLLER <b></b></button>
+        <div class="opt-note">Set to P2 when Player 1 uses the keyboard and Player 2 has the only controller.</div>
       </div>
     </div>
     <div class="menu row">
@@ -225,6 +241,7 @@
   <script src="js/core/Config.js"></script>
   <script src="js/core/Settings.js"></script>
   <script src="js/core/InputManager.js"></script>
+  <script src="js/core/PadMenu.js"></script>
   <script src="js/data/characters.js"></script>
   <script src="js/data/moves.js"></script>
   <script src="js/data/throws.js"></script>

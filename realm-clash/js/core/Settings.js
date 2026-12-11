@@ -12,6 +12,7 @@ RC.Settings = {
     flash: true,        // white hit flash on fighters and screen flashes
     trails: true,       // limb trails and afterimages
     quality: 'high',    // high: shadows + full resolution · low: faster on weak GPUs
+    padSwap: false,     // true: the first controller plays P2 (keyboard P1 + one pad)
   },
   data: null,
   listeners: [],

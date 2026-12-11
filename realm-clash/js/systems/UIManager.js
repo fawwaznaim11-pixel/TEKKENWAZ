@@ -33,13 +33,27 @@ RC.UIManager = class {
     // character specials & ultimates
     for (const ch of RC.Characters) {
       const head = document.createElement('tr');
-      head.innerHTML = `<th colspan="3">${ch.name}: SPECIALS</th>`;
+      head.innerHTML = `<th colspan="3">${ch.name}: SPECIALS, COMMANDS &amp; STRINGS</th>`;
       t.appendChild(head);
       for (const key of ['n', 'f', 'd', 'ult']) {
         const m = RC.Moves[ch.moveset[key]];
         const info = m.ultimate ? 'needs full meter · cinematic' : m.level === 'throw' ? 'unbreakable command grab' : `${m.level} · ${m.damage} dmg · ${m.onHit === 'launch' ? 'launcher' : m.onHit === 'bounce' ? 'ground bounce, hits downed foes' : m.onHit}`;
         const tr = document.createElement('tr');
         tr.innerHTML = `<td>${m.ultimate ? '<b>' + m.name + '</b>' : m.name}</td><td><kbd>${m.input}</kbd></td><td class="dim">${info}</td>`;
+        t.appendChild(tr);
+      }
+      // this fighter's own command moves and strings
+      for (const m of Object.values(RC.Moves).filter(x => x.owner === ch.id)) {
+        const tr = document.createElement('tr');
+        tr.className = 'movelist-char';
+        const effect = m.onHit === 'launch' ? 'launcher' : m.onHit === 'knockdown' ? 'knockdown' : m.onCounter ? 'knockdown on counter' : 'stagger';
+        tr.innerHTML = `<td>${m.name}</td><td><kbd>${m.input}</kbd></td><td class="dim">${m.level} · ${m.damage} dmg · ${effect}</td>`;
+        t.appendChild(tr);
+      }
+      for (const s of RC.CharacterStrings[ch.id] || []) {
+        const tr = document.createElement('tr');
+        tr.className = 'movelist-char';
+        tr.innerHTML = `<td class="dim">String</td><td colspan="2"><kbd>${s}</kbd></td>`;
         t.appendChild(tr);
       }
     }
@@ -80,6 +94,7 @@ RC.UIManager = class {
       btn.addEventListener('click', () => {
         const k = btn.dataset.toggle;
         if (k === 'quality') S.set(k, S.data.quality === 'high' ? 'low' : 'high');
+        else if (k === 'padSwap') { S.set(k, !S.data[k]); this._renderPick(0); this._renderPick(1); }
         else S.set(k, !S.data[k]);
         this.game.audio.play('ui');
         this._syncOptions();
@@ -96,7 +111,7 @@ RC.UIManager = class {
     document.querySelectorAll('[data-toggle]').forEach(btn => {
       const k = btn.dataset.toggle, v = D[k];
       const on = k === 'quality' ? v === 'high' : v;
-      btn.querySelector('b').textContent = k === 'quality' ? v.toUpperCase() : (v ? 'ON' : 'OFF');
+      btn.querySelector('b').textContent = k === 'quality' ? v.toUpperCase() : k === 'padSwap' ? (v ? 'PAD 1 → P2' : 'PAD 1 → P1') : (v ? 'ON' : 'OFF');
       btn.classList.toggle('on', on);
     });
   }
@@ -142,6 +157,8 @@ RC.UIManager = class {
     const keys = i === 0
       ? `${k('left')}${k('right')} fighter · ${k('up')}${k('down')} outfit · ${k('ssIn')}${k('ssOut')} rotate · ${k('lk')} preview special · ${k('lp')} READY`
       : `←→ fighter · ↑↓ outfit · ${k('ssIn')}${k('ssOut')} rotate · ${k('lk')} preview special · ${k('lp')} READY`;
+    const padKeys = this.game.input && this.game.input.padFor(i)
+      ? `<div class="padkeys">🎮 stick fighter / outfit · <kbd>□</kbd> READY · <kbd>△</kbd> un-ready · <kbd>✕</kbd> preview · <kbd>L1</kbd><kbd>R1</kbd> rotate · <kbd>SELECT</kbd> arena · <kbd>START</kbd> fight</div>` : '';
     el.classList.toggle('is-ready', sel.ready[i]);
     el.innerHTML = `
       <div class="who">PLAYER ${i + 1}<span class="ready ${sel.ready[i] ? 'on' : ''}" data-ready="1">${sel.ready[i] ? 'READY!' : 'READY?'}</span></div>
@@ -156,7 +173,7 @@ RC.UIManager = class {
         const m = RC.Moves[ch.moveset[key]];
         return `<div class="sp ${sel.preview[i] === n ? 'on' : ''}" data-preview="${n}" title="Click to preview"><span>▶ ${m.ultimate ? '<b>ULTIMATE</b> ' : ''}${m.name}</span><kbd>${m.input}</kbd></div>`;
       }).join('')}</div>
-      <div class="keys">${keys}</div>`;
+      <div class="keys">${keys}</div>${padKeys}`;
     el.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => this.setChar(i, b.dataset.char)));
     el.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => this.setOutfit(i, +b.dataset.outfit)));
     el.querySelectorAll('[data-rot]').forEach(b => b.addEventListener('click', () => this.rotate(i, +b.dataset.rot * 0.6)));
@@ -194,6 +211,16 @@ RC.UIManager = class {
     this.setOutfit(i, (this.selection.outfits[i] + dir + count) % count);
   }
   rotate(i, amount) { this.selection.yaw[i] += amount; }
+  /** Next / previous arena (controller Select button). */
+  cycleArena(dir) {
+    const list = this.game.arenas.list();
+    const n = list.findIndex(a => a.id === this.selection.arena);
+    const a = list[(n + dir + list.length) % list.length];
+    this.selection.arena = a.id;
+    this.$('arena-list').querySelectorAll('.arena-card').forEach((c, k) => c.classList.toggle('sel', k === list.indexOf(a)));
+    this.game.audio.play('ui');
+    this.game.previewArena(a.id);
+  }
   preview(i, n) {
     const sel = this.selection;
     sel.preview[i] = n;
