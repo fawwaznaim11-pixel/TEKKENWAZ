@@ -408,6 +408,8 @@ RC.FighterModel = class {
       skin.traverse((o) => {
         if (o.isMesh) {
           o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+          // GLB materials named after the outfit keys (skin, top, gloves...) take this fighter's outfit colours
+          if (this.character.glbOutfit && o.material && this.materials[o.material.name]) o.material = this.materials[o.material.name];
           if (o.material && o.material.emissiveIntensity > 0 && o.material.emissive && o.material.emissive.getHex() !== 0) {
             const src = o.material;
             if (!own[src.uuid]) { own[src.uuid] = src.clone(); glow.push({ m: own[src.uuid], base: src.emissiveIntensity }); }
@@ -417,6 +419,8 @@ RC.FighterModel = class {
         if (o.isBone && this.bones[o.name]) map[o.name] = o;
       });
       const jaw = skin.getObjectByName('jaw');
+      const tailB = skin.getObjectByName('ponytail');                                   // Aria: follows the code tail's spring + sway
+      const eyeB = [skin.getObjectByName('eyeL'), skin.getObjectByName('eyeR')];         // follow the code eyes' blink
       // the code-built meshes stay as the (invisible) reference body; bones and hitboxes are untouched
       this.root.traverse((o) => { if (o.isMesh) o.visible = false; });
       this.root.add(skin);
@@ -425,6 +429,8 @@ RC.FighterModel = class {
       this.syncSkin = () => {
         for (const n in map) map[n].quaternion.copy(this.bones[n].quaternion);
         if (map.hips) map.hips.position.copy(this.bones.hips.position);   // crouch, slam, knockdown move the hips
+        if (tailB && this.ponytail) tailB.rotation.set(this.ponytail.rotation.x - 0.45, 0, this.ponytail.rotation.z);   // 0.45 = rest tilt baked into the mesh
+        if (this.eyes) eyeB.forEach((b, i) => { if (b) b.scale.y = this.eyes[i].scale.y; });
         // face extras, set per frame by poses (visual only): jaw open 0..1, eye/rune flare 0..1; both ease back to rest
         this.jawK = RC.M.lerp(this.jawK || 0, this.jawOpen || 0, 0.25);
         this.glowK = RC.M.lerp(this.glowK || 0, this.eyeGlow || 0, 0.18);

@@ -10,6 +10,8 @@
 RC.Characters = [
   {
     id: 'aria',
+    glb: 'assets/characters/aria.glb',   // Blender model on the FighterModel skeleton (built to this build; keep the numbers)
+    glbOutfit: true,                     // recolour the GLB from the selected outfit
     name: 'ARIA KADE',
     style: 'Street Kickboxing',
     bio: 'A rooftop prodigy who fights like the wind between buildings.',
@@ -31,6 +33,8 @@ RC.Characters = [
   },
   {
     id: 'goran',
+    glb: 'assets/characters/goran.glb',   // Blender model on the FighterModel skeleton (built to this build; keep the numbers)
+    glbOutfit: true,                     // recolour the GLB from the selected outfit
     grab: 'kneeBreaker',
     name: 'GORAN STAHL',
     style: 'Iron Grappling',
@@ -51,6 +55,8 @@ RC.Characters = [
   },
   {
     id: 'adam',
+    glb: 'assets/characters/adam.glb',   // Blender model on the FighterModel skeleton (built to this build; keep the numbers)
+    glbOutfit: true,                     // recolour the GLB from the selected outfit
     grab: 'bodySlam',
     name: 'ADAM THIAGO',
     style: 'Pro Wrestling Powerhouse',

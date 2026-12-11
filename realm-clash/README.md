@@ -262,6 +262,15 @@ The match winner gets a cutscene of about 6 seconds before the results screen. A
 
 The big beat of each celebration gets a punch-in and a crowd pop. Either player can skip to the results with an attack button.
 
+## Character models
+
+All four fighters use Blender-made models (`assets/characters/*.glb`) skinned to the game's own skeleton. The game still poses that skeleton, and each model copies its bones every frame, so moves, throws and hitboxes are exactly as before.
+- **Aria, Goran, Adam** (`glbOutfit: true`): the model's parts take the selected outfit's colours, so every outfit still works.
+- **Onyx Fang** keeps his own materials, with a jaw and glowing eyes and runes that his cutscenes drive.
+- **Eyes and hair:** the models have extra bones for blinking (all three) and Aria's ponytail, driven by the same blink and sway as before.
+- **Old look:** remove `glb` from a fighter's entry in `js/data/characters.js` to go back to the built-in body.
+- **Offline:** if a model can't load, that fighter falls back to the built-in body.
+
 ## Arenas & camera
 
 - **Nothing blocks the shot.** Any cage panel, post, pillar, statue or prop that comes between the camera and a fighter fades out, then comes back once it's out of the way. A pillar fades as one piece.
