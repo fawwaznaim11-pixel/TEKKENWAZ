@@ -975,8 +975,8 @@ RC.AnimationController = class {
         this._aim(p, e, 0.15, 0.0, -0.2);
         p.hipsY = -0.5;
         p.spine[0] += 0.35 * e;
-        p.uArmL = [-1.2, 0, -0.75];   // hand planted forward and outside the knee, clear of the thighs
-        p.fArmL = [-0.2, 0, 0];
+        p.uArmL = [-1.2, 0.4, -0.5];   // brace hand forward of the knee, clear of both thighs
+        p.fArmL = [-0.3, 0, 0];
         p.ovR = [-1.42 * e, 0, 0.15 * e, 0.05 + 1.2 * (1 - e), w];
         break;
 
@@ -1359,10 +1359,10 @@ RC.AnimationController = class {
         this._aim(p, e, 0.1, 0, 0);
         p.hipsY = -0.58;
         p.spine[0] += 0.55 * e;
-        p.uArmL = [-1.6, 0, -0.5];    // hands planted in front of the knees, not between the thighs
-        p.fArmL = [-0.1, 0, 0];
-        p.uArmR = [-1.6, 0, 0.5];
-        p.fArmR = [-0.1, 0, 0];
+        p.uArmL = [-1.9, 0.4, -0.2];   // both hands reach forward past the knees
+        p.fArmL = [0, 0, 0];
+        p.uArmR = [-1.9, -0.4, 0.2];
+        p.fArmR = [0, 0, 0];
         p.ovR = [-1.45 * e, 0, 0.12 * e, 0.05 + 1.2 * (1 - e), w];
         break;
 
