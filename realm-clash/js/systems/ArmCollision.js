@@ -115,6 +115,14 @@ RC.ArmCollision = class {
     this.skin.updateMatrixWorld(true);
     const s = new THREE.Vector3();
     this.skin.getWorldScale(s); this.scale = s.x;
+    // floor height in world space: `floorY` if set, else the fighter root's parent origin (the arena ground)
+    const holder = this.skin.parent && this.skin.parent.parent;
+    this.floor = this.floorY !== undefined ? this.floorY : (holder ? holder.matrixWorld.elements[13] : 0);
+    // how much the fighter is lying down near the floor: chest axis close to horizontal and hips low
+    const ch = this.bones.chest.matrixWorld.elements, hp = this.bones.hips.matrixWorld.elements;
+    const up = Math.abs(ch[5]) / Math.max(1e-6, Math.hypot(ch[4], ch[5], ch[6]));
+    const low = 1 - THREE.MathUtils.smoothstep(hp[13] - this.floor, 0.3 * this.scale, 0.55 * this.scale);
+    this.lying = (1 - THREE.MathUtils.smoothstep(up, 0.35, 0.65)) * low;
     this.E = this.shape.ell.map((e) => {
       const B = this.bones[e.b];
       return { slab: !!e.slab, c: e.c.clone().applyMatrix4(B.matrixWorld), m: new THREE.Matrix3().setFromMatrix4(B.matrixWorld), r: e.r.map((x) => x * this.scale) };
@@ -154,7 +162,15 @@ RC.ArmCollision = class {
             };
             const t1 = exit(px, pz), t2 = exit(-px, -pz);
             const front1 = pz >= 0;
-            const pick1 = Math.abs(t1 - t2) < 0.2 * Math.min(t1, t2) ? front1 : t1 < t2;
+            let pick1 = Math.abs(t1 - t2) < 0.2 * Math.min(t1, t2) ? front1 : t1 < t2;
+            if (this.lying > 0.5) {
+              // lying down: an arm leaves the body sideways/down onto the mat, never up into the air,
+              // unless the downward side is under the floor
+              const wy = (e.m.elements[1] * px + e.m.elements[7] * pz) / this.scale;
+              const down1 = wy <= 0, t = down1 ? t1 : t2;
+              const endY = p.y + Math.abs(wy) * -t;
+              pick1 = endY >= this.floor + r * 0.9 ? down1 : !down1;
+            }
             const t = pick1 ? t1 : t2, sg = pick1 ? 1 : -1;
             // blend toward the radial direction as the arm turns vertical in this slice
             const w = THREE.MathUtils.smoothstep(h, 0.35, 0.6);
@@ -188,6 +204,10 @@ RC.ArmCollision = class {
         if (v.lengthSq() > out.lengthSq()) out.copy(v);
       }
     }
+    // floor: the probe may never end below it, so a body push can't drive an arm into the mat
+    // and an arm already on the mat is lifted just onto it (never flipped up into the air)
+    const minY = this.floor + r - p.y;
+    if (out.y < minY) out.y = minY;
     return out;
   }
 
@@ -232,6 +252,19 @@ RC.ArmCollision = class {
     this._prepare();
     const push = new THREE.Vector3(), best = new THREE.Vector3(), lever = new THREE.Vector3();
     let first = 0;
+    if (this.settle !== false && this.lying > 0.02) {
+      // a downed fighter's arms rest under their own weight: drop each fist toward the mat
+      // (the collision passes below keep it out of the body and the floor clamp keeps it on the mat)
+      for (const sd of ['L', 'R']) {
+        const a = this._arm(sd);
+        const drop = Math.max(0, a.F.y - a.rFist - this.floor) * this.lying;
+        if (drop < 1e-3) continue;
+        const S = this._v[0].setFromMatrixPosition(a.u.matrixWorld).clone();
+        const d = this._bend(push.set(0, -drop, 0), lever.copy(a.F).sub(S).normalize());
+        if (d.length() > drop * 2.5) d.setLength(drop * 2.5);
+        this._swing(a.u, a.F, d, 1);
+      }
+    }
     for (let it = 0; it < iterations; it++) {
       let worst = 0;
       for (const sd of ['L', 'R']) {
