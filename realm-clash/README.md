@@ -60,7 +60,7 @@ Directions are relative to your opponent: `f` = toward them, `b` = away, `d` = d
 
 Specials need no meter. Ultimates need a **full special meter**, which fills as you deal *and* take damage.
 
-| Input | ARIA KADE (Street Kickboxing) | GORAN STAHL (Iron Grappling) | ADAM THIAGO (Pro Wrestling Powerhouse) | ONYX FANG (Ashen Realm Grappling) |
+| Input | ARIA KADE (Street Kickboxing) | GORAN STAHL (Iron Grappling) | ADAM THIAGO (Pro Wrestling Powerhouse) | ADAM KHUSAIRI (Ashen Realm Grappling) |
 |---|---|---|---|---|
 | 3+4 | **Cyclone Heel**: spinning kick, knockdown, wall splat | **Forge Uppercut**: launcher | **Thunder Lariat**: charging clothesline, big reach, knockdown, wall splat | **Fang Breaker**: both claws raised and raked down, knockdown, wall splat |
 | f+3+4 | **Flash Step Jab**: dash punch, reaches ~2.6 m, chains into 3 / 4 | **Iron Embrace**: command grab; catches crouchers and can't be broken | **Titan Bomb**: command slam (38 damage); can't be broken | **Shadow Pounce**: panther leap across the arena, knockdown |
@@ -77,7 +77,7 @@ Each ultimate is built from that fighter's own moves.
 | **ARIA** | **b+1** Elbow Spike (fast mid) · **df+4** Switch Kick (body kick) · **b+4** Crescent Axe (overhead heel, knockdown on counter) · **f+3** Flying Knee (launcher) | **1, 4, 4** · **b+1, 4, 4** · **4, 4** (Spinning Back Kick, wall splat) |
 | **GORAN** | **f+1** Liver Breaker · **df+2** Smelter Hammer (overhead fist) · **b+1** Shoulder Tackle (knockdown, wall splat) · **db+3** Rivet Stomp (low) | **1, 1** (Foundry Headbutt) · **f+1, 2** · **2, 2** |
 | **ADAM** | **f+1** Knife-Edge Chop · **b+2** Forearm Smash · **f+4** Big Boot (knockdown) · **df+2** European Uppercut (launcher) · **f+3** Dropkick (knockdown, wall splat) | **1, 1, 2** · **f+1, 2** · **2, 4** (Big Boot) |
-| **ONYX** | **df+1** Claw Rake · **b+2** Obsidian Backhand (spinning, wall splat) · **db+4** Panther Tail (low spinning sweep, knockdown) | **1, 1, 2** · **df+1, 2** · **3, 2** |
+| **KHUSAIRI** | **df+1** Claw Rake · **b+2** Obsidian Backhand (spinning, wall splat) · **db+4** Panther Tail (low spinning sweep, knockdown) | **1, 1, 2** · **df+1, 2** · **3, 2** |
 
 "f" is toward the opponent, "b" away, "d" down, "df" down-forward, "db" down-back.
 
@@ -273,7 +273,7 @@ The first round of every Local Versus match opens with a cutscene. Training mode
   - **Aria:** a head-high kick, then a deep stance and a "come on" wave.
   - **Goran:** a neck roll, both arms snapped up into a flex, then a trembling crab pose.
   - **Adam:** points to the sky, throws his arms wide in a roar, then drops into a wrestler's crouch.
-  - **Onyx Fang:** prowls in hunched low, sinks into a panther crouch, coils, then rears up roaring with claws raised: his jaw drops open and his eyes and runes flare. He finishes in a low stalking crouch, head cocked.
+  - **Adam Khusairi:** prowls in hunched low, sinks into a panther crouch, coils, then rears up roaring with claws raised: his jaw drops open and his eyes and runes flare. He finishes in a low stalking crouch, head cocked.
 - **The big moment of each pose** gets a camera punch-in, a thud and a crowd pop.
 - **Face-off:** the VS card shows over a low shot that rises into the fight camera, then ROUND 1 → FIGHT!
 - **Skipping:** either player presses an attack button (a fresh press; holding a key doesn't count).
@@ -287,7 +287,7 @@ The match winner gets a cutscene of about 6 seconds before the results screen. A
    - **Aria:** a fist pumped to the sky with a hop, points straight at the camera, then both arms up, bouncing on her toes.
    - **Goran:** pounds his chest, holds a trembling crab flex, then roars with both fists overhead.
    - **Adam:** shows off an invisible title belt, flings his arms wide, then a "number one" finger to the sky.
-   - **Onyx Fang:** touches the fang of his mask, drops to one knee and drives a fist into the mat on the beat (his eyes flare), then rises and roars with both claws up. The camera dips with him while he kneels.
+   - **Adam Khusairi:** touches the fang of his mask, drops to one knee and drives a fist into the mat on the beat (his eyes flare), then rises and roars with both claws up. The camera dips with him while he kneels.
 3. **Crane shot:** the camera rises and pulls back over the arena, then the results screen comes up.
 
 The big beat of each celebration gets a punch-in and a crowd pop. Either player can skip to the results with an attack button.
@@ -296,7 +296,7 @@ The big beat of each celebration gets a punch-in and a crowd pop. Either player 
 
 All four fighters use Blender-made models (`assets/characters/*.glb`) skinned to the game's own skeleton. The game still poses that skeleton, and each model copies its bones every frame, so moves, throws and hitboxes are exactly as before.
 - **Aria, Goran, Adam** (`glbOutfit: true`): the model's parts take the selected outfit's colours, so every outfit still works.
-- **Onyx Fang** keeps his own materials, with a jaw and glowing eyes and runes that his cutscenes drive.
+- **Adam Khusairi** keeps his own materials, with a jaw and glowing eyes and runes that his cutscenes drive.
 - **Eyes and hair:** the models have extra bones for blinking (all three) and Aria's ponytail, driven by the same blink and sway as before.
 - **Old look:** remove `glb` from a fighter's entry in `js/data/characters.js` to go back to the built-in body.
 - **Offline:** if a model can't load, that fighter falls back to the built-in body.

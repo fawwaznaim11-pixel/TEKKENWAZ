@@ -584,7 +584,7 @@ RC.Game = class {
           UI.banner('TIME UP', 1300, false, true);
           break;
         case 'roundResult': {
-          const name = e.winner ? e.winner.character.name.split(' ')[0] : '';
+          const name = e.winner ? (e.winner.character.short || e.winner.character.name.split(' ')[0]) : '';
           const text = e.draw ? 'DRAW' : e.perfect ? 'PERFECT!' : `${name} WINS`;
           UI.banner(text, 2000, true);
           if (e.perfect) A.play('perfect');

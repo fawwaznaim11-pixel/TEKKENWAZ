@@ -79,7 +79,8 @@ RC.Characters = [
   {
     id: 'onyx',
     grab: 'backSuplex',
-    name: 'ONYX FANG',
+    name: 'ADAM KHUSAIRI',
+    short: 'KHUSAIRI',                    // roster button / win banner: 'ADAM' alone would clash with Adam Thiago
     style: 'Ashen Realm Grappling',
     bio: 'A disgraced arena champion who fights in a rune-bound obsidian panther mask.',
     stats: { strength: 9, speed: 5, defence: 8 },

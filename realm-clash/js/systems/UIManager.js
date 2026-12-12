@@ -162,7 +162,7 @@ RC.UIManager = class {
     el.classList.toggle('is-ready', sel.ready[i]);
     el.innerHTML = `
       <div class="who">PLAYER ${i + 1}<span class="ready ${sel.ready[i] ? 'on' : ''}" data-ready="1">${sel.ready[i] ? 'READY!' : 'READY?'}</span></div>
-      <div class="roster">${RC.Characters.map(c => `<button data-char="${c.id}" class="${c.id === ch.id ? 'sel' : ''}">${c.name.split(' ')[0]}</button>`).join('')}</div>
+      <div class="roster">${RC.Characters.map(c => `<button data-char="${c.id}" class="${c.id === ch.id ? 'sel' : ''}">${c.short || c.name.split(' ')[0]}</button>`).join('')}</div>
       <div class="cname">${ch.name}</div>
       <div class="style">${ch.style}</div>
       <div class="bio">${ch.bio}</div>
